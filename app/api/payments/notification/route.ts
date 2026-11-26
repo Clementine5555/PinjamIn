@@ -1,63 +1,114 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
-import { paymentConfig } from '@/lib/payment-server';
+import {
+  mapIpaymuStatus,
+  paymentConfig,
+  verifyIpaymuCallbackSignature,
+} from '@/lib/payment-server';
 
 export const runtime = 'nodejs';
 
-type MidtransNotice = {
-  order_id?: string;
-  status_code?: string;
-  gross_amount?: string;
-  signature_key?: string;
-  transaction_status?: string;
-  fraud_status?: string;
-};
+async function parsePayload(request: Request): Promise<Record<string, unknown> | null> {
+  const raw = await request.text();
+  if (raw.length > 32000) return null;
+  const contentType = request.headers.get('content-type') ?? '';
+  if (contentType.includes('application/x-www-form-urlencoded')) {
+    const params = new URLSearchParams(raw);
+    const obj: Record<string, unknown> = {};
+    for (const [k, v] of params.entries()) obj[k] = v;
+    return obj;
+  }
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : null;
+  } catch {
+    const params = new URLSearchParams(raw);
+    if (!Array.from(params.keys()).length) return null;
+    const obj: Record<string, unknown> = {};
+    for (const [k, v] of params.entries()) obj[k] = v;
+    return obj;
+  }
+}
 
 export async function POST(request: Request) {
   const config = paymentConfig();
   if (!config) return new Response(null, { status: 503 });
-  let notice: MidtransNotice;
-  try {
-    const raw = await request.text();
-    if (raw.length > 16000) return new Response(null, { status: 413 });
-    notice = JSON.parse(raw) as MidtransNotice;
+
+  const payload = await parsePayload(request);
+  if (!payload) return new Response(null, { status: 400 });
+
+  const signatureHeader =
+    request.headers.get('x-signature') ??
+    (typeof payload.signature === 'string' ? payload.signature : null);
+
+  if (!verifyIpaymuCallbackSignature(payload, signatureHeader, config.ipaymu.va)) {
+    return new Response(null, { status: 400 });
   }
-  catch { return new Response(null, { status: 400 }); }
-  if (typeof notice.order_id !== 'string' || typeof notice.status_code !== 'string' || typeof notice.gross_amount !== 'string' || typeof notice.signature_key !== 'string' || typeof notice.transaction_status !== 'string') return new Response(null, { status: 400 });
 
-  const expected = createHash('sha512').update(`${notice.order_id}${notice.status_code}${notice.gross_amount}${config.midtransKey}`).digest('hex');
-  const actual = notice.signature_key.toLowerCase();
-  if (actual.length !== expected.length || !timingSafeEqual(Buffer.from(actual), Buffer.from(expected))) return new Response(null, { status: 401 });
+  const referenceId = typeof payload.reference_id === 'string' ? payload.reference_id.trim() : '';
+  const trxId = payload.trx_id !== undefined && payload.trx_id !== null ? String(payload.trx_id) : null;
+  if (!referenceId) return new Response(null, { status: 400 });
 
-  const { data: rentalPayment, error: lookupError } = await config.admin.from('rental_payments')
-    .select('id,amount,status').eq('order_id', notice.order_id).maybeSingle();
+  const { data: rentalPayment, error: lookupError } = await config.admin
+    .from('rental_payments')
+    .select('id,amount,status,gateway_transaction_id')
+    .eq('order_id', referenceId)
+    .maybeSingle();
   if (lookupError) return new Response(null, { status: 500 });
-  const { data: premiumPayment, error: premiumError } = rentalPayment ? { data: null, error: null } :
-    await config.admin.from('premium_payments').select('id,amount,status').eq('order_id', notice.order_id).maybeSingle();
+
+  const { data: premiumPayment, error: premiumError } = rentalPayment
+    ? { data: null, error: null }
+    : await config.admin
+        .from('premium_payments')
+        .select('id,amount,status,gateway_transaction_id')
+        .eq('order_id', referenceId)
+        .maybeSingle();
   if (premiumError) return new Response(null, { status: 500 });
+
   const payment = rentalPayment ?? premiumPayment;
   if (!payment) return new Response(null, { status: 404 });
   const table = rentalPayment ? 'rental_payments' : 'premium_payments';
-  const amount = Number(notice.gross_amount);
-  if (!Number.isSafeInteger(amount) || amount !== payment.amount) return new Response(null, { status: 400 });
 
-  let nextStatus: string | null = null;
-  if (notice.transaction_status === 'settlement' || (notice.transaction_status === 'capture' && notice.fraud_status === 'accept')) nextStatus = 'Dibayar';
-  else if (notice.transaction_status === 'pending') nextStatus = 'Menunggu';
-  else if (notice.transaction_status === 'expire') nextStatus = 'Kedaluwarsa';
-  else if (notice.transaction_status === 'cancel' || notice.transaction_status === 'deny') nextStatus = 'Gagal';
-  else if (notice.transaction_status === 'refund') nextStatus = 'Dikembalikan';
-  if (!nextStatus || nextStatus === payment.status) return new Response(null, { status: 200 });
-  if (payment.status === 'Dikembalikan') return new Response(null, { status: 200 });
-  if (payment.status === 'Dibayar' && nextStatus !== 'Dikembalikan') return new Response(null, { status: 200 });
-  if (payment.status === 'Kedaluwarsa' || payment.status === 'Gagal') {
-    if (nextStatus !== 'Dibayar' && nextStatus !== 'Dikembalikan') return new Response(null, { status: 200 });
+  const reportedAmount = Number(payload.sub_total ?? payload.amount ?? payload.total);
+  if (Number.isFinite(reportedAmount) && reportedAmount > 0 && Math.round(reportedAmount) !== payment.amount) {
+    return new Response(null, { status: 400 });
   }
 
-  const { error: updateError } = await config.admin.from(table).update({
-    status: nextStatus,
-    paid_at: nextStatus === 'Dibayar' ? new Date().toISOString() : undefined,
-    updated_at: new Date().toISOString(),
-  }).eq('id', payment.id).eq('status', payment.status);
+  const nextStatus = mapIpaymuStatus(
+    payload.status_code as number | string | undefined,
+    payload.transaction_status_code as number | string | undefined,
+    typeof payload.status === 'string' ? payload.status : null,
+  );
+
+  if (!nextStatus) return new Response(null, { status: 200 });
+
+  const canTransition =
+    nextStatus !== payment.status &&
+    payment.status !== 'Dikembalikan' &&
+    (payment.status !== 'Dibayar' || nextStatus === 'Dikembalikan') &&
+    (!['Kedaluwarsa', 'Gagal'].includes(payment.status) || ['Dibayar', 'Dikembalikan'].includes(nextStatus));
+
+  if (!canTransition) {
+    if (trxId && !payment.gateway_transaction_id) {
+      await config.admin
+        .from(table)
+        .update({ gateway_transaction_id: trxId, updated_at: new Date().toISOString() })
+        .eq('id', payment.id);
+    }
+    return new Response(null, { status: 200 });
+  }
+
+  const { error: updateError } = await config.admin
+    .from(table)
+    .update({
+      status: nextStatus,
+      gateway_transaction_id: trxId ?? payment.gateway_transaction_id,
+      paid_at: nextStatus === 'Dibayar' ? new Date().toISOString() : undefined,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', payment.id)
+    .eq('status', payment.status);
   if (updateError) return new Response(null, { status: 500 });
+
   return new Response(null, { status: 200 });
 }

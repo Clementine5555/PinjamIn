@@ -78,7 +78,7 @@ export default function PaymentPage({ params }: { params: Promise<{ id: string }
       const result = await response.json() as { redirect_url?: string; error?: string };
       if (!response.ok || !result.redirect_url) throw new Error(result.error || 'Pembayaran gagal disiapkan.');
       const redirect = new URL(result.redirect_url);
-      if (redirect.protocol !== 'https:' || redirect.hostname !== 'app.sandbox.midtrans.com') throw new Error('Alamat pembayaran tidak valid.');
+      if (redirect.protocol !== 'https:' || (redirect.hostname !== 'my.ipaymu.com' && redirect.hostname !== 'sandbox.ipaymu.com' && !redirect.hostname.endsWith('.ipaymu.com'))) throw new Error('Alamat pembayaran tidak valid.');
       window.location.assign(redirect.toString());
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Pembayaran gagal disiapkan.');
@@ -99,7 +99,8 @@ export default function PaymentPage({ params }: { params: Promise<{ id: string }
     }
   }
 
-  if (process.env.NEXT_PUBLIC_PAYMENT_SANDBOX_ENABLED !== 'true') return <div className="page-container"><p>Pembayaran saat ini tidak tersedia.</p><Link href="/transactions" className="mt-3 inline-block text-primary">Kembali ke transaksi →</Link></div>;
+  const paymentEnabled = process.env.NEXT_PUBLIC_PAYMENT_ENABLED === 'true' || process.env.NEXT_PUBLIC_PAYMENT_SANDBOX_ENABLED === 'true';
+  if (!paymentEnabled) return <div className="page-container"><p>Pembayaran saat ini tidak tersedia.</p><Link href="/transactions" className="mt-3 inline-block text-primary">Kembali ke transaksi →</Link></div>;
   if (authLoading) return <div className="page-container" role="status">Memuat sesi...</div>;
   if (!user || user.is_anonymous) return <div className="page-container"><p>Masuk untuk melihat pembayaran.</p><Link href={`/login?next=${encodeURIComponent(`/transactions/${id}/payment`)}`} className="mt-3 inline-block text-primary">Masuk →</Link></div>;
   if (!/^\d+$/.test(id)) return <div className="page-container" role="alert">Transaksi tidak ditemukan.</div>;

@@ -72,7 +72,7 @@ export default function PremiumPage() {
       const result = await premiumRequest('/api/premium/create');
       if (!result.redirect_url) throw new Error('Alamat pembayaran tidak tersedia.');
       const redirect = new URL(result.redirect_url);
-      if (redirect.protocol !== 'https:' || redirect.hostname !== 'app.sandbox.midtrans.com') throw new Error('Alamat pembayaran tidak valid.');
+      if (redirect.protocol !== 'https:' || (redirect.hostname !== 'my.ipaymu.com' && redirect.hostname !== 'sandbox.ipaymu.com' && !redirect.hostname.endsWith('.ipaymu.com'))) throw new Error('Alamat pembayaran tidak valid.');
       window.location.assign(redirect.toString());
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Pembayaran Premium gagal disiapkan.');
@@ -114,7 +114,7 @@ export default function PremiumPage() {
         <p className="mt-4 text-sm">Status akun: <strong>{active ? 'Premium aktif' : 'Standar'}</strong></p>
         {active && membership && <p className="mt-2 text-sm text-muted-foreground">Aktif sampai {new Date(membership.active_until).toLocaleString('id-ID')}.</p>}
         {payment && <p className="mt-2 text-sm text-muted-foreground">Pembayaran terakhir: {payment.status} · {new Date(payment.created_at).toLocaleDateString('id-ID')}</p>}
-        {process.env.NEXT_PUBLIC_PAYMENT_SANDBOX_ENABLED === 'true' ? <>
+        {(process.env.NEXT_PUBLIC_PAYMENT_ENABLED === 'true' || process.env.NEXT_PUBLIC_PAYMENT_SANDBOX_ENABLED === 'true') ? <>
           <button type="button" disabled={busy} onClick={() => void startPayment()} className="mt-5 w-full rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{busy ? 'Memproses...' : payment?.status === 'Menunggu' ? 'Lanjutkan pembayaran' : active ? 'Perpanjang 1 bulan' : 'Bayar Rp20.000'}</button>
           <button type="button" disabled={busy} onClick={() => void refreshStatus()} className="mt-3 w-full rounded-full border border-primary/20 px-5 py-3 text-sm font-semibold text-primary disabled:opacity-50">Periksa status pembayaran</button>
         </> : <p className="mt-4 text-sm text-muted-foreground">Pembayaran saat ini tidak tersedia.</p>}

@@ -1,5 +1,5 @@
-export function safeReturnPath(value: unknown): string {
-  return typeof value === 'string' && (/^\/items\/\d+\/checkout$/.test(value) || ['/profile', '/transactions', '/notifications'].includes(value)) ? value : '/profile';
+export function safeReturnPath(value: unknown, fallback = '/profile'): string {
+  return typeof value === 'string' && (/^\/items\/\d+\/checkout$/.test(value) || ['/profile', '/transactions', '/notifications', '/verification', '/loyalty', '/community', '/lend/items', '/lend/new'].includes(value)) ? value : fallback;
 }
 
 export function authError(error: unknown): string {

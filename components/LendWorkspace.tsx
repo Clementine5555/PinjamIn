@@ -41,10 +41,10 @@ export default function LendWorkspace({ section }: { section: 'new' | 'items' | 
   const userId = user && !user.is_anonymous ? user.id : '';
 
   useEffect(() => {
-    if (!userId || section !== 'new') return;
+    if (!userId) return;
     let active = true;
     void supabase.rpc('is_verified_student', { p_user_id: userId }).then(({ data, error: verificationError }) => {
-      if (active) { setVerified(verificationError ? null : data === true); if (verificationError) setError('Status verifikasi gagal dimuat. Muat ulang halaman.'); }
+      if (active) { setVerified(verificationError ? null : data === true); if (verificationError && section === 'new') setError('Status verifikasi gagal dimuat. Muat ulang halaman.'); }
     });
     return () => { active = false; };
   }, [userId, section]);
@@ -307,7 +307,7 @@ export default function LendWorkspace({ section }: { section: 'new' | 'items' | 
         <Link key={tab.key} href={tab.href} aria-current={section === tab.key ? 'page' : undefined} className={`rounded-xl px-2 py-3 ${section === tab.key ? 'bg-mint/50 text-primary' : 'text-muted-foreground hover:text-primary'}`}>{tab.label}</Link>
       )}
     </nav>
-    {section === 'new' && verified === false && <div className="rounded-2xl bg-mint/30 p-5 text-sm text-primary">Barang baru bisa ditambahkan setelah verifikasi mahasiswa disetujui. <Link href="/verification" className="font-semibold underline">Ajukan verifikasi →</Link></div>}
+    {verified === false && <div className="rounded-2xl bg-mint/30 p-5 text-sm text-primary">Untuk menyewakan barang, data <strong>KTM, KTP, dan foto wajah</strong> harus dilengkapi serta divalidasi admin terlebih dahulu untuk memastikan status mahasiswa aktif USU. <Link href="/verification" className="font-semibold underline">Lengkapi verifikasi →</Link></div>}
     {section === 'new' && verified === null && <p role="status" className="text-sm text-muted-foreground">Memeriksa verifikasi mahasiswa...</p>}
     {section === 'new' && verified === null && error && <p role="alert" className="text-sm text-red-700">{error}</p>}
     {section === 'new' && verified === true && <form onSubmit={addItem} className="space-y-4 rounded-2xl border border-primary/10 bg-white p-5 sm:p-7">

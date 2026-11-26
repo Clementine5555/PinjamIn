@@ -3,14 +3,16 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowLeftRight, ArrowUpRight, Home, Mail, Package, Search, UserRound } from 'lucide-react';
+import { ArrowLeftRight, ArrowUpRight, Home, Mail, Package, Search, UserRound, Users } from 'lucide-react';
 import { useAuth } from './AuthProvider';
 import NotificationBell from './NotificationBell';
 import AccountMenu from './AccountMenu';
+import AiChatbot from './AiChatbot';
 
 const routes = [
   { href: '/', label: 'Home', icon: Home },
   { href: '/search', label: 'Cari', icon: Search },
+  { href: '/community', label: 'Komunitas', icon: Users },
   { href: '/transactions', label: 'Pesanan', icon: ArrowLeftRight },
   { href: '/profile', label: 'Profil', icon: UserRound },
 ];
@@ -20,7 +22,7 @@ export default function MainShell({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const permanent = user && !user.is_anonymous;
   const isAdmin = user?.app_metadata.seru_role === 'admin';
-  const visibleRoutes = isAdmin ? [routes[0], routes[1], routes[3]] : permanent ? [...routes.slice(0, 3), { href: '/lend/items', label: 'Barang saya', icon: Package }, routes[3]] : routes;
+  const visibleRoutes = isAdmin ? [routes[0], routes[1], routes[2], routes[4]] : permanent ? [...routes.slice(0, 4), { href: '/lend/items', label: 'Barang saya', icon: Package }, routes[4]] : routes;
   const navigation = visibleRoutes.map(({ href, label, icon: Icon }) => {
     const active = href === '/lend/items' ? pathname.startsWith('/lend') : pathname === href;
     return (
@@ -67,6 +69,7 @@ export default function MainShell({ children }: { children: React.ReactNode }) {
               <div className="mt-5 flex flex-col items-start gap-3 text-sm text-white/75">
                 <Link href="/" className="transition-colors hover:text-mint">Beranda</Link>
                 <Link href="/search" className="transition-colors hover:text-mint">Katalog barang</Link>
+                <Link href="/community" className="transition-colors hover:text-mint">Komunitas mahasiswa</Link>
                 {isAdmin ? <Link href="/admin" className="transition-colors hover:text-mint">Panel pengelola</Link> : <Link href="/transactions" className="transition-colors hover:text-mint">Pesanan saya</Link>}
                 <Link href="/terms" className="transition-colors hover:text-mint">Syarat dan ketentuan</Link>
                 <Link href="/refund-policy" className="transition-colors hover:text-mint">Pengembalian dana &amp; barang</Link>
@@ -88,6 +91,7 @@ export default function MainShell({ children }: { children: React.ReactNode }) {
         </div>
       </footer>
       <nav aria-label="Navigasi mobile" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-primary/10 bg-white px-3 pt-2 pb-[max(12px,env(safe-area-inset-bottom))] md:hidden">{navigation}</nav>
+      <AiChatbot />
     </div>
   );
 }
