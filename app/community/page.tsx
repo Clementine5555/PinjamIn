@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   AlertTriangle,
-  Hash,
   Package,
+  PanelLeft,
   Send,
   ShieldCheck,
   Trash2,
@@ -42,6 +42,7 @@ const CHANNELS: { id: ChannelId; label: string; description: string }[] = [
 export default function CommunityPage() {
   const { user, loading: authLoading } = useAuth();
   const [channel, setChannel] = useState<ChannelId>('umum');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [messages, setMessages] = useState<CommunityMessage[]>([]);
   const [sharedItems, setSharedItems] = useState<Record<number, SharedItemPreview>>({});
   const [myItems, setMyItems] = useState<SharedItemPreview[]>([]);
@@ -161,6 +162,15 @@ export default function CommunityPage() {
     }
   }, [messages, loading]);
 
+  function selectChannel(id: ChannelId) {
+    if (id !== channel) {
+      setLoading(true);
+      setError('');
+      setChannel(id);
+    }
+    setSidebarOpen(false);
+  }
+
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!user || sending) return;
@@ -216,16 +226,13 @@ export default function CommunityPage() {
 
   return (
     <div className="page-container">
-      <div className="mx-auto max-w-5xl space-y-5">
-        <header className="flex flex-wrap items-start justify-between gap-4">
+      <div className="mx-auto max-w-5xl space-y-4">
+        <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
               <Users size={14} /> Komunitas Mahasiswa USU
             </p>
             <h1 className="mt-1 text-2xl font-extrabold">Komunitas SERU</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Diskusi, cari barang, dan bagikan listing langsung di dalam SERU—tanpa perlu tukar nomor HP atau pindah ke WhatsApp.
-            </p>
           </div>
           {!authLoading && user && !isAdmin && isVerified === false && (
             <Link
@@ -237,49 +244,66 @@ export default function CommunityPage() {
           )}
         </header>
 
-        <div className="grid gap-4 md:grid-cols-[240px_1fr]">
-          <aside className="space-y-2 rounded-2xl border border-primary/10 bg-white p-3">
-            <p className="px-2 pt-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">Saluran Diskusi</p>
-            <div className="flex gap-2 overflow-x-auto md:flex-col">
+        <section className="relative flex h-[min(640px,76dvh)] overflow-hidden rounded-2xl border border-primary/10 bg-white">
+          {sidebarOpen && (
+            <div
+              onClick={() => setSidebarOpen(false)}
+              className="absolute inset-0 z-10 bg-black/20 backdrop-blur-[1px]"
+              aria-hidden="true"
+            />
+          )}
+
+          <aside
+            aria-label="Saluran diskusi"
+            className={`absolute inset-y-0 left-0 z-20 flex w-60 flex-col border-r border-primary/10 bg-white p-3 shadow-lg transition-transform duration-200 ${
+              sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+            }`}
+          >
+            <div className="mb-2 flex items-center justify-between px-2 pt-1">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Saluran Diskusi</p>
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(false)}
+                aria-label="Tutup sidebar"
+                className="rounded-full p-1 text-muted-foreground hover:bg-background hover:text-primary"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="space-y-1">
               {CHANNELS.map(item => {
                 const active = item.id === channel;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => {
-                      if (item.id !== channel) {
-                        setLoading(true);
-                        setError('');
-                        setChannel(item.id);
-                      }
-                    }}
-                    className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
+                    onClick={() => selectChannel(item.id)}
+                    className={`block w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
                       active ? 'bg-mint/45 text-primary' : 'text-muted-foreground hover:bg-background hover:text-primary'
                     }`}
                   >
-                    <Hash size={16} aria-hidden="true" />
                     {item.label}
                   </button>
                 );
               })}
             </div>
-            <div className="hidden rounded-xl bg-mint/15 p-3 text-xs leading-relaxed text-primary md:block">
-              <p className="font-bold">Aturan Komunitas</p>
-              <ul className="mt-1.5 list-disc space-y-1 pl-4">
-                <li>Dilarang mengirim nomor HP, link WA, atau Telegram.</li>
-                <li>Akun belum verifikasi tampil dengan label <strong>(guest)</strong>.</li>
-                <li>Gunakan tombol <strong>Bagikan Barang</strong> agar penyewa bisa langsung checkout &amp; dapat SERU Poin.</li>
-              </ul>
-            </div>
           </aside>
 
-          <section className="flex h-[min(620px,74dvh)] flex-col overflow-hidden rounded-2xl border border-primary/10 bg-white">
-            <div className="border-b border-primary/10 px-5 py-3.5">
-              <h2 className="flex items-center gap-1.5 text-base font-bold text-primary">
-                <Hash size={17} /> {activeChannel.label}
-              </h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">{activeChannel.description}</p>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex items-center gap-3 border-b border-primary/10 px-4 py-3.5 sm:px-5">
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(current => !current)}
+                aria-expanded={sidebarOpen}
+                aria-label="Buka pilihan saluran diskusi"
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/15 text-primary transition-colors hover:bg-mint/25"
+              >
+                <PanelLeft size={18} />
+              </button>
+              <div className="min-w-0">
+                <h2 className="text-base font-bold text-primary">{activeChannel.label}</h2>
+                <p className="truncate text-xs text-muted-foreground">{activeChannel.description}</p>
+              </div>
             </div>
 
             <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-background/50 p-4 sm:p-5">
@@ -287,7 +311,7 @@ export default function CommunityPage() {
                 <p role="status" className="text-sm text-muted-foreground">Memuat percakapan...</p>
               ) : messages.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-primary/20 bg-white p-6 text-center text-sm text-muted-foreground">
-                  Belum ada pesan di <strong>#{activeChannel.label}</strong>. Mulai percakapan pertama sekarang!
+                  Belum ada pesan di <strong>{activeChannel.label}</strong>. Mulai percakapan pertama sekarang!
                 </div>
               ) : (
                 messages.map(msg => {
@@ -378,7 +402,7 @@ export default function CommunityPage() {
                 <p role="alert" className="mb-2.5 flex items-start gap-2 rounded-xl bg-amber-50 p-2.5 text-xs text-amber-900">
                   <AlertTriangle size={15} className="mt-0.5 shrink-0" />
                   <span>
-                    Nomor HP dan tautan WhatsApp/Telegram diblokir otomatis demi keamanan transaksi di SERU. Gunakan tombol <strong>Bagikan Barang</strong> atau chat pesanan.
+                    Nomor HP dan tautan WhatsApp/Telegram tidak diperbolehkan. Gunakan tombol <strong>Bagikan Barang</strong> atau chat pesanan.
                   </span>
                 </p>
               )}
@@ -453,7 +477,7 @@ export default function CommunityPage() {
                     placeholder={
                       isVerified === false && !isAdmin
                         ? 'Kirim pesan sebagai (guest)...'
-                        : `Tulis pesan di #${activeChannel.label}...`
+                        : `Tulis pesan di ${activeChannel.label}...`
                     }
                     maxLength={800}
                     disabled={sending}
@@ -471,8 +495,8 @@ export default function CommunityPage() {
                 </form>
               )}
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
       </div>
     </div>
   );
