@@ -3,28 +3,45 @@ import { createClient } from '@supabase/supabase-js';
 
 export type IpaymuEnv = 'production' | 'sandbox';
 
+export function paymentConfigDiagnostic(): string[] {
+  const missing: string[] = [];
+  const enabled =
+    process.env.NEXT_PUBLIC_PAYMENT_ENABLED?.trim() === 'true' ||
+    process.env.NEXT_PUBLIC_PAYMENT_SANDBOX_ENABLED?.trim() === 'true';
+  if (!enabled) missing.push('NEXT_PUBLIC_PAYMENT_ENABLED');
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()) missing.push('NEXT_PUBLIC_SUPABASE_URL');
+  if (!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()) missing.push('NEXT_PUBLIC_SUPABASE_ANON_KEY');
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) missing.push('SUPABASE_SERVICE_ROLE_KEY');
+  if (!(process.env.IPAYMU_VA ?? process.env.IPAYMU_SANDBOX_VA ?? '').trim()) missing.push('IPAYMU_VA');
+  if (!(process.env.IPAYMU_API_KEY ?? process.env.IPAYMU_SANDBOX_API_KEY ?? '').trim()) missing.push('IPAYMU_API_KEY');
+  const rawSite = (process.env.SERU_SITE_URL ?? (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '')).trim();
+  if (!rawSite) missing.push('SERU_SITE_URL');
+  return missing;
+}
+
 export function paymentConfig() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   const va = (process.env.IPAYMU_VA ?? process.env.IPAYMU_SANDBOX_VA ?? '').trim();
   const apiKey = (process.env.IPAYMU_API_KEY ?? process.env.IPAYMU_SANDBOX_API_KEY ?? '').trim();
-  const siteUrl = (process.env.SERU_SITE_URL ?? '').trim();
+  const rawSite = (process.env.SERU_SITE_URL ?? (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '')).trim();
   const enabled =
-    process.env.NEXT_PUBLIC_PAYMENT_ENABLED === 'true' ||
-    process.env.NEXT_PUBLIC_PAYMENT_SANDBOX_ENABLED === 'true';
+    process.env.NEXT_PUBLIC_PAYMENT_ENABLED?.trim() === 'true' ||
+    process.env.NEXT_PUBLIC_PAYMENT_SANDBOX_ENABLED?.trim() === 'true';
 
-  if (!enabled || !url || !anonKey || !serviceKey || !va || !apiKey || !siteUrl) return null;
+  if (!enabled || !url || !anonKey || !serviceKey || !va || !apiKey || !rawSite) return null;
 
+  const normalizedSite = /^https?:\/\//i.test(rawSite) ? rawSite : `https://${rawSite}`;
   let site: URL;
   try {
-    site = new URL(siteUrl);
+    site = new URL(normalizedSite);
   } catch {
     return null;
   }
   if (site.protocol !== 'https:' && site.hostname !== 'localhost') return null;
 
-  const env: IpaymuEnv = process.env.IPAYMU_ENV === 'production' ? 'production' : 'sandbox';
+  const env: IpaymuEnv = process.env.IPAYMU_ENV?.trim() === 'production' ? 'production' : 'sandbox';
   const baseUrl = env === 'production' ? 'https://my.ipaymu.com/api/v2' : 'https://sandbox.ipaymu.com/api/v2';
 
   return {
