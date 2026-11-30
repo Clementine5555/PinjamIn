@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowLeftRight, ArrowUpRight, Home, Mail, Package, Phone, Search, UserRound, Users } from 'lucide-react';
+import { ArrowLeftRight, ArrowUpRight, Home, Mail, MapPin, Package, Phone, Search, UserRound, Users } from 'lucide-react';
 import { useAuth } from './AuthProvider';
 import NotificationBell from './NotificationBell';
 import AccountMenu from './AccountMenu';
@@ -90,6 +90,10 @@ export default function MainShell({ children }: { children: React.ReactNode }) {
                 <a href="mailto:seru.officialy@gmail.com" className="inline-flex items-center gap-2 break-all text-sm text-white/75 transition-colors hover:text-mint">
                   <Mail size={17} className="shrink-0" aria-hidden="true" /> seru.officialy@gmail.com
                 </a>
+                <p className="inline-flex items-start gap-2 text-sm leading-relaxed text-white/75">
+                  <MapPin size={17} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  <span>Gg. Darmo, Jl. Pelajar, Binjai, Medan Denai, Medan, Sumatera Utara</span>
+                </p>
               </div>
             </div>
           </div>
