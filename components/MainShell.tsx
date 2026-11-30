@@ -74,6 +74,7 @@ export default function MainShell({ children }: { children: React.ReactNode }) {
                 <Link href="/terms" className="transition-colors hover:text-mint">Syarat dan ketentuan</Link>
                 <Link href="/refund-policy" className="transition-colors hover:text-mint">Pengembalian dana &amp; barang</Link>
                 <Link href="/faq" className="transition-colors hover:text-mint">FAQ</Link>
+                <Link href="/contact" className="transition-colors hover:text-mint">Hubungi kami</Link>
               </div>
             </div>
             <div>
