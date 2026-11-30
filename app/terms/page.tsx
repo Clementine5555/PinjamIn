@@ -52,7 +52,7 @@ export default function TermsPage() {
 
       <section>
         <h2 className="text-lg font-bold">7. Bantuan dan perubahan ketentuan</h2>
-        <p>Untuk bantuan, laporan, atau pertanyaan tentang transaksi, gunakan fitur laporan di SERU atau email <a href="mailto:seru.officialy@gmail.com" className="font-semibold text-primary underline">seru.officialy@gmail.com</a>. SERU dapat memperbarui ketentuan ini; perubahan akan ditampilkan di halaman ini dan tidak mengubah hak atas transaksi yang telah terjadi secara sepihak.</p>
+        <p>Untuk bantuan, laporan, atau pertanyaan tentang transaksi, gunakan fitur laporan di SERU, hubungi Admin melalui WhatsApp/Telepon di <a href="https://wa.me/6282173409334" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">0821-7340-9334</a>, atau email <a href="mailto:seru.officialy@gmail.com" className="font-semibold text-primary underline">seru.officialy@gmail.com</a>. SERU dapat memperbarui ketentuan ini; perubahan akan ditampilkan di halaman ini dan tidak mengubah hak atas transaksi yang telah terjadi secara sepihak.</p>
       </section>
     </article>
   </div>;

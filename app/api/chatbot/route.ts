@@ -72,8 +72,8 @@ Informasi penting tentang SERU:
    - SERU Premium (Rp20.000/bulan di /premium): durasi sewa hingga 7 hari, komisi platform pemilik lebih rendah (5% vs standar 10%), fitur Boost listing 7 hari, dan antrean prioritas barang yang sedang disewa.
 5. Komunitas Chat, Pembatalan & Bantuan:
    - Komunitas Chat SERU (/community): ruang diskusi real-time mahasiswa USU (#Umum, #Cari-Barang, #Tips-Review). Semua akun boleh ikut chat; akun yang belum verifikasi tampil dengan label (guest). Nomor HP dan tautan WhatsApp/Telegram diblokir otomatis demi keamanan transaksi. Pemilik bisa langsung membagikan kartu barang SERU di chat.
-   - Pembatalan hanya dapat diajukan sebelum serah terima barang. Detail kebijakan ada di /refund-policy dan /terms.
-   - Kontak resmi SERU: seru.officialy@gmail.com.
+   - Pembatalan hanya dapat diajukan sebelum serah terima barang. Detail kebijakan ada di /refund-policy, /terms, dan /faq.
+   - Kontak resmi Admin SERU: WhatsApp/HP 0821-7340-9334 dan email seru.officialy@gmail.com.
 
 Aturan menjawab:
 - Jawab singkat dan terstruktur (gunakan poin jika perlu).

@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowLeftRight, ArrowUpRight, Home, Mail, Package, Search, UserRound, Users } from 'lucide-react';
+import { ArrowLeftRight, ArrowUpRight, Home, Mail, Package, Phone, Search, UserRound, Users } from 'lucide-react';
 import { useAuth } from './AuthProvider';
 import NotificationBell from './NotificationBell';
 import AccountMenu from './AccountMenu';
@@ -73,18 +73,24 @@ export default function MainShell({ children }: { children: React.ReactNode }) {
                 {isAdmin ? <Link href="/admin" className="transition-colors hover:text-mint">Panel pengelola</Link> : <Link href="/transactions" className="transition-colors hover:text-mint">Pesanan saya</Link>}
                 <Link href="/terms" className="transition-colors hover:text-mint">Syarat dan ketentuan</Link>
                 <Link href="/refund-policy" className="transition-colors hover:text-mint">Pengembalian dana &amp; barang</Link>
+                <Link href="/faq" className="transition-colors hover:text-mint">FAQ</Link>
               </div>
             </div>
             <div>
               <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-mint">Terhubung dengan SERU</h2>
               <div className="mt-5 flex flex-wrap gap-2">
-                <a href="https://www.instagram.com/sewabarangusu/" target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/20 px-4 py-2 text-sm transition-colors hover:border-mint hover:bg-white/10" aria-label="Instagram SERU, buka di tab baru">Instagram</a>
+                <a href="https://www.instagram.com/seru.ofc?lqvp=MTR2eWF6amNvc2ozZg==" target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/20 px-4 py-2 text-sm transition-colors hover:border-mint hover:bg-white/10" aria-label="Instagram SERU, buka di tab baru">Instagram</a>
                 <a href="https://www.tiktok.com/@sewabarangusu" target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/20 px-4 py-2 text-sm transition-colors hover:border-mint hover:bg-white/10" aria-label="TikTok SERU, buka di tab baru">TikTok</a>
                 <a href="https://x.com/Seru_ofc" target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/20 px-4 py-2 text-sm transition-colors hover:border-mint hover:bg-white/10" aria-label="X SERU, buka di tab baru">X</a>
               </div>
-              <a href="mailto:seru.officialy@gmail.com" className="mt-6 inline-flex items-center gap-2 break-all text-sm text-white/75 transition-colors hover:text-mint">
-                <Mail size={17} className="shrink-0" aria-hidden="true" /> seru.officialy@gmail.com
-              </a>
+              <div className="mt-6 flex flex-col items-start gap-2.5">
+                <a href="https://wa.me/6282173409334" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm text-white/75 transition-colors hover:text-mint" aria-label="WhatsApp Admin SERU, buka di tab baru">
+                  <Phone size={17} className="shrink-0" aria-hidden="true" /> Admin: 0821-7340-9334
+                </a>
+                <a href="mailto:seru.officialy@gmail.com" className="inline-flex items-center gap-2 break-all text-sm text-white/75 transition-colors hover:text-mint">
+                  <Mail size={17} className="shrink-0" aria-hidden="true" /> seru.officialy@gmail.com
+                </a>
+              </div>
             </div>
           </div>
           <div className="mt-12 border-t border-white/15 pt-6 text-xs text-white/55">© SERU. Dibuat untuk kebutuhan mahasiswa.</div>

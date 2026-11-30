@@ -42,7 +42,7 @@ export default function RefundPolicyPage() {
 
       <section>
         <h2 className="text-lg font-bold">Ajukan bantuan</h2>
-        <p>Sertakan nomor pesanan, alasan, dan bukti relevan melalui fitur laporan atau email <a href="mailto:seru.officialy@gmail.com" className="font-semibold text-primary underline">seru.officialy@gmail.com</a>. Baca juga <Link href="/terms" className="font-semibold text-primary underline">Syarat dan Ketentuan SERU</Link>.</p>
+        <p>Sertakan nomor pesanan, alasan, dan bukti relevan melalui fitur laporan, WhatsApp/Telepon Admin di <a href="https://wa.me/6282173409334" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">0821-7340-9334</a>, atau email <a href="mailto:seru.officialy@gmail.com" className="font-semibold text-primary underline">seru.officialy@gmail.com</a>. Baca juga <Link href="/terms" className="font-semibold text-primary underline">Syarat dan Ketentuan SERU</Link> dan <Link href="/faq" className="font-semibold text-primary underline">FAQ</Link>.</p>
       </section>
     </article>
   </div>;
